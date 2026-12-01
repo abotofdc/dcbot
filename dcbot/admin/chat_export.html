@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工单聊天记录</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+      margin: 0;
+      background: #f5f6f8;
+      color: #222;
+    }
+
+    header {
+      background: #1f2937;
+      color: #fff;
+      padding: 16px 20px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0 0 4px;
+    }
+
+    header .sub {
+      color: #cbd5e1;
+      font-size: 12px;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+    }
+
+    .meta {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .meta h2 {
+      font-size: 14px;
+      margin: 0 0 8px;
+    }
+
+    .meta dl {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 4px 16px;
+      margin: 0;
+    }
+
+    .meta dt {
+      color: #6b7280;
+      white-space: nowrap;
+    }
+
+    .meta dd {
+      margin: 0;
+      word-break: break-all;
+    }
+
+    .messages {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .messages h2 {
+      font-size: 14px;
+      margin: 0 0 12px;
+    }
+
+    .message {
+      margin-bottom: 12px;
+      border-bottom: 1px dashed #e5e7eb;
+      padding-bottom: 10px;
+    }
+
+    .message:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .message .head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .message .author {
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .message .time {
+      color: #9ca3af;
+      font-size: 11px;
+    }
+
+    .message .content {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .attachments {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .attachments img,
+    .attachments video {
+      max-width: 360px;
+      max-height: 260px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      background: #000;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .attachments a {
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .attachments a:hover {
+      text-decoration: underline;
+    }
+
+    .missing {
+      color: #9ca3af;
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    .empty {
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .muted {
+      color: #6b7280;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    /* 图片灯箱 */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      cursor: zoom-out;
+      padding: 20px;
+    }
+
+    #lightbox img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 4px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>工单聊天记录</h1>
+    <span class="sub" id="header-sub"></span>
+  </header>
+  <main>
+    <section class="meta" id="meta"></section>
+    <section class="messages">
+      <h2>聊天内容</h2>
+      <div id="messages"></div>
+    </section>
+  </main>
+  <div id="lightbox"><img id="lightbox-img" alt="预览"></div>
+
+  <script type="application/json" id="chat-data">__CHAT_DATA_JSON__</script>
+  <script>
+    var data = JSON.parse(document.getElementById('chat-data').textContent);
+    var ticket = data.ticket || {};
+    var messages = data.messages || [];
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function ext(name) {
+      var m = String(name || '').match(/\.([A-Za-z0-9]+)$/);
+      return m ? m[1].toLowerCase() : '';
+    }
+
+    function isImage(name) {
+      return ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'avif'].indexOf(ext(name)) !== -1;
+    }
+
+    function isVideo(name) {
+      return ['mp4', 'webm', 'mov', 'm4v', 'ogg', 'ogv'].indexOf(ext(name)) !== -1;
+    }
+
+    function fmt(v) {
+      return v == null || v === '' ? '-' : String(v);
+    }
+
+    function renderMeta() {
+      var pairs = [
+        ['工单 ID', '#' + fmt(ticket.id)],
+        ['领域 / 类型', esc(ticket.trade_domain) + ' / ' + esc(ticket.trade_type)],
+        ['详情', esc(ticket.detail)],
+        ['数量', esc(ticket.amount)],
+        ['价格', esc(ticket.rate)],
+        ['方式', esc(ticket.method)],
+        ['挂单方', esc(ticket.lister_id)],
+        ['接单方', esc(ticket.responder_id)],
+        ['管理者', esc(ticket.monitor_id)],
+        ['创建时间', esc(ticket.created_at)],
+        ['完结时间', esc(ticket.closed_at)],
+        ['挂单方评分', fmt(ticket.lister_rating) + (ticket.lister_comment ? '（' + esc(ticket.lister_comment) + '）' : '')],
+        ['接单方评分', fmt(ticket.responder_rating) + (ticket.responder_comment ? '（' + esc(ticket.responder_comment) + '）' : '')]
+      ];
+      document.getElementById('header-sub').textContent =
+        '工单 #' + fmt(ticket.id) + ' · ' + fmt(ticket.trade_domain) + ' / ' + fmt(ticket.trade_type);
+      document.getElementById('meta').innerHTML =
+        '<h2>工单信息</h2><dl>' + pairs.map(function (p) {
+          return '<dt>' + esc(p[0]) + '</dt><dd>' + p[1] + '</dd>';
+        }).join('') + '</dl>';
+    }
+
+    function renderAttachment(a) {
+      var name = a && a.name ? a.name : '';
+      var path = a && a.path ? a.path : null;
+      if (!path) {
+        return '<div class="missing">📎 附件缺失：' + esc(name || '(未知)') + '</div>';
+      }
+      if (isImage(name)) {
+        return '<a href="' + esc(path) + '" target="_blank" title="' + esc(name) + '">' +
+          '<img src="' + esc(path) + '" alt="' + esc(name) + '" loading="lazy" ' +
+          'onerror="this.parentNode.outerHTML=\'<div class=&quot;missing&quot;>📎 附件无法加载：' + esc(name) + '</div>\'"></a>';
+      }
+      if (isVideo(name)) {
+        return '<video src="' + esc(path) + '" controls preload="metadata" ' +
+          'onerror="this.outerHTML=\'<div class=&quot;missing&quot;>📎 附件无法加载：' + esc(name) + '</div>\'"></video>';
+      }
+      return '<a href="' + esc(path) + '" download>' + '📎 ' + esc(name) + '</a>';
+    }
+
+    function renderMessage(m) {
+      var atts = (m.attachments || []).map(renderAttachment).join('');
+      return '<div class="message">' +
+        '<div class="head">' +
+        '<span class="author">' + esc(m.author_name) + '</span>' +
+        '<span class="muted mono">(' + esc(m.author_id) + ')</span>' +
+        '<span class="time">' + esc(m.created_at) + '</span>' +
+        '</div>' +
+        '<div class="content">' + esc(m.content) + '</div>' +
+        (atts ? '<div class="attachments">' + atts + '</div>' : '') +
+        '</div>';
+    }
+
+    function renderMessages() {
+      var box = document.getElementById('messages');
+      if (!messages.length) {
+        box.innerHTML = '<div class="empty">无聊天记录</div>';
+        return;
+      }
+      box.innerHTML = messages.map(renderMessage).join('');
+      bindLightbox();
+    }
+
+    function bindLightbox() {
+      var lb = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lightbox-img');
+      document.querySelectorAll('.attachments img').forEach(function (img) {
+        img.addEventListener('click', function () {
+          lbImg.src = img.src;
+          lb.style.display = 'flex';
+        });
+      });
+      lb.addEventListener('click', function () {
+        lb.style.display = 'none';
+        lbImg.src = '';
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { lb.style.display = 'none'; lbImg.src = ''; }
+      });
+    }
+
+    renderMeta();
+    renderMessages();
+  </script>
+</body>
+
+</html>

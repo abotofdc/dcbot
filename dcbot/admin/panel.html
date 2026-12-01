@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dcbot 管理面板</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+      margin: 0;
+      background: #f5f6f8;
+      color: #222;
+    }
+
+    header {
+      background: #1f2937;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    header .sub {
+      color: #cbd5e1;
+      font-size: 12px;
+    }
+
+    .container {
+      padding: 16px 20px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    input,
+    button,
+    select {
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(0.92);
+    }
+
+    button.secondary {
+      background: #6b7280;
+    }
+
+    button.danger {
+      background: #dc2626;
+    }
+
+    button.small {
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tabs button.active {
+      background: #111827;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f3f4f6;
+      position: sticky;
+      top: 0;
+    }
+
+    td.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .muted {
+      color: #6b7280;
+    }
+
+    .badge {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .banned {
+      background: #fecaca;
+      color: #991b1b;
+    }
+
+    .active {
+      background: #bbf7d0;
+      color: #14532d;
+    }
+
+    .inactive {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    #error {
+      color: #b91c1c;
+      margin: 8px 0;
+      white-space: pre-wrap;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      min-width: 320px;
+      max-width: 90vw;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    .modal-body {
+      margin-bottom: 12px;
+    }
+
+    .modal-body select,
+    .modal-body input {
+      width: 100%;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>dcbot 管理面板</h1>
+    <span class="sub">进程内 HTTP · 只读查询 + 高频写操作</span>
+  </header>
+  <div class="container">
+    <div class="toolbar">
+      <label>Token</label>
+      <input id="token" type="password" placeholder="X-Admin-Token" style="width: 260px">
+      <button onclick="saveToken()">保存</button>
+      <button class="secondary" onclick="render()">刷新</button>
+    </div>
+    <div class="tabs">
+      <button id="tab-users" class="active" onclick="switchTab('users')">用户</button>
+      <button id="tab-listings" onclick="switchTab('listings')">挂单</button>
+      <button id="tab-tickets" onclick="switchTab('tickets')">工单</button>
+      <button id="tab-reviews" onclick="switchTab('reviews')">评价</button>
+    </div>
+    <div id="error"></div>
+    <div id="content"></div>
+  </div>
+  <script>
+    let TOKEN = localStorage.getItem('dcbot_admin_token') || '';
+    document.getElementById('token').value = TOKEN;
+
+    function saveToken() {
+      TOKEN = document.getElementById('token').value.trim();
+      localStorage.setItem('dcbot_admin_token', TOKEN);
+      render();
+    }
+
+    function headers() {
+      const h = { 'Content-Type': 'application/json' };
+      if (TOKEN) h['X-Admin-Token'] = TOKEN;
+      return h;
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { headers: headers(), ...opts });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      return data;
+    }
+
+    function setError(e) { document.getElementById('error').textContent = e && e.message ? e.message : String(e); }
+    function clearError() { document.getElementById('error').textContent = ''; }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    let currentTab = 'users';
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      render();
+    }
+
+    function render() {
+      clearError();
+      if (currentTab === 'users') renderUsers();
+      else if (currentTab === 'listings') renderListings();
+      else if (currentTab === 'tickets') renderTickets();
+      else renderReviews();
+    }
+
+    async function renderUsers() {
+      const q = document.getElementById('user-search') ? document.getElementById('user-search').value.trim() : '';
+      const params = new URLSearchParams({ limit: '200' });
+      if (q) params.set('username', q);
+      const meta = await loadMeta();
+      const vipByLevel = {};
+      for (const t of meta.vip_tiers) vipByLevel[t.level] = t;
+      const { data } = await api('/api/users?' + params);
+      const rows = data.map(u => {
+        const tier = vipByLevel[u.vip_level];
+        const vipLabel = tier ? `${u.vip_level} [${tier.icon} ${tier.name}]` : u.vip_level;
+        return `<tr>
+    <td class="mono">${esc(u.id)}</td>
+    <td>${esc(u.username)}</td>
+    <td>${u.is_banned ? '<span class="badge banned">封禁</span>' : '<span class="badge active">正常</span>'}</td>
+    <td>${esc(u.permission)}</td>
+    <td>${vipLabel}</td>
+    <td>${u.daily_trades_cur}/${u.daily_trades_limit}</td>
+    <td>${u.monthly_trades_cur}/${u.monthly_trades_limit}</td>
+    <td>${u.concurrent_trades_cur}/${u.concurrent_trades_limit}</td>
+    <td>${u.total_trades}</td>
+    <td>${u.total_donated}</td>
+    <td>
+      <button class="small ${u.is_banned ? 'secondary' : 'danger'}" onclick="toggleBan('${u.id}', ${!u.is_banned})">${u.is_banned ? '解封' : '封禁'}</button>
+      <button class="small" onclick="setVip('${u.id}', ${u.vip_level})">VIP</button>
+      <button class="small" onclick="addDonation('${u.id}')">捐赠</button>
+      <button class="small" onclick="setPerm('${u.id}', '${esc(u.permission)}')">权限</button>
+    </td>
+  </tr>`;
+      }).join('');
+      document.getElementById('content').innerHTML = `
+    <div class="toolbar">
+      <input id="user-search" placeholder="按用户名模糊搜索" value="${esc(q)}">
+      <button onclick="renderUsers()">查询</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>用户名</th><th>状态</th><th>权限</th><th>VIP</th><th>日交易</th><th>月交易</th><th>并发交易</th><th>总交易</th><th>捐赠</th><th>操作</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+    }
+
+    async function toggleBan(id, banned) {
+      try { await api(`/api/users/${id}/ban`, { method: 'POST', body: JSON.stringify({ banned }) }); render(); }
+      catch (e) { setError(e); }
+    }
+    let META = null;
+    async function loadMeta() {
+      if (META) return META;
+      META = await api('/api/meta');
+      return META;
+    }
+
+    function openModal(title, buildBody, onOk) {
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML = `
+        <div class="modal">
+          <h3>${esc(title)}</h3>
+          <div class="modal-body"></div>
+          <div class="modal-actions">
+            <button type="button" class="secondary" data-close>取消</button>
+            <button type="button" data-ok>确定</button>
+          </div>
+        </div>`;
+      overlay.querySelector('.modal-body').appendChild(buildBody());
+      overlay.querySelector('[data-close]').onclick = () => overlay.remove();
+      overlay.querySelector('[data-ok]').onclick = async () => {
+        if (await onOk() !== false) overlay.remove();
+      };
+      overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+    }
+
+    async function setVip(id, current) {
+      const meta = await loadMeta();
+      const select = document.createElement('select');
+      for (const t of meta.vip_tiers) {
+        const opt = document.createElement('option');
+        opt.value = t.level;
+        opt.textContent = `${t.icon} ${t.name} (VIP ${t.level})`;
+        select.appendChild(opt);
+      }
+      select.value = String(current);
+      openModal('设置 VIP 等级', () => select, async () => {
+        try {
+          await api(`/api/users/${id}/vip`, { method: 'POST', body: JSON.stringify({ vip_level: parseInt(select.value, 10) }) });
+          render();
+        } catch (e) { setError(e); return false; }
+      });
+    }
+
+    async function addDonation(id) {
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = '0.01';
+      input.placeholder = '捐助金额（如 50）';
+      openModal('增加捐助额度', () => input, async () => {
+        const v = parseFloat(input.value);
+        if (Number.isNaN(v) || v < 0) { setError(new Error('请输入有效的非负金额')); return false; }
+        try {
+          await api(`/api/users/${id}/donation`, { method: 'POST', body: JSON.stringify({ donation: v }) });
+          render();
+        } catch (e) { setError(e); return false; }
+      });
+    }
+
+    async function setPerm(id, current) {
+      const meta = await loadMeta();
+      const select = document.createElement('select');
+      for (const p of meta.permissions) {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        select.appendChild(opt);
+      }
+      select.value = current;
+      openModal('设置权限', () => select, async () => {
+        try {
+          await api(`/api/users/${id}/permission`, { method: 'POST', body: JSON.stringify({ permission: select.value }) });
+          render();
+        } catch (e) { setError(e); return false; }
+      });
+    }
+
+    async function renderListings() {
+      const { data } = await api('/api/listings?limit=200');
+      const rows = data.map(l => {
+        const action = l.is_active
+          ? `<button class="small danger" onclick="deactivateListing('${l.id}')">强制下架</button>`
+          : `<button class="small" onclick="reactivateListing('${l.id}')">重新上架</button>`;
+        return `<tr>
+    <td class="mono">${l.id}</td>
+    <td class="mono">${esc(l.creater_id)}</td>
+    <td>${esc(l.trade_domain)}/${esc(l.trade_type)}/${esc(l.trade_intent)}</td>
+    <td>${esc(l.detail)}</td>
+    <td>${esc(l.amount)}</td>
+    <td>${esc(l.rate)}</td>
+    <td>${esc(l.method)}</td>
+    <td>${l.is_fixed_price ? '固定' : '议价'}</td>
+    <td>${l.is_active ? '<span class="badge active">在架</span>' : '<span class="badge inactive">已下架</span>'}</td>
+    <td class="muted">${esc(l.expires_at || '')}</td>
+    <td>${action}</td>
+  </tr>`;
+      }).join('');
+      document.getElementById('content').innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>创建者</th><th>领域/类型/意图</th><th>详情</th><th>数量</th><th>价格</th><th>方式</th><th>定价</th><th>状态</th><th>过期时间</th><th>操作</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+    }
+
+    async function deactivateListing(id) {
+      if (!confirm('确认强制下架该挂单？')) return;
+      try { await api(`/api/listings/${id}/deactivate`, { method: 'POST' }); render(); }
+      catch (e) { setError(e); }
+    }
+
+    async function reactivateListing(id) {
+      if (!confirm('确认重新上架该挂单？')) return;
+      try { await api(`/api/listings/${id}/reactivate`, { method: 'POST' }); render(); }
+      catch (e) { setError(e); }
+    }
+
+    async function renderTickets() {
+      const status = document.getElementById('ticket-status') ? document.getElementById('ticket-status').value : '';
+      const ticketId = document.getElementById('ticket-id') ? document.getElementById('ticket-id').value.trim() : '';
+      const params = new URLSearchParams({ limit: '500' });
+      if (status === 'active') params.set('is_active', 'true');
+      else if (status === 'closed') params.set('is_active', 'false');
+      if (ticketId) params.set('ticket_id', ticketId);
+      const { data } = await api('/api/tickets?' + params);
+      const rows = data.map(t => {
+        const disputed = t.is_lister_dispute || t.is_responder_dispute;
+        let actions;
+        if (t.is_active) {
+          const disputeBtn = disputed
+            ? `<button class="small secondary" onclick="setDispute('${t.id}', false)">取消争议</button>`
+            : `<button class="small danger" onclick="setDispute('${t.id}', true)">标记争议</button>`;
+          actions = `${disputeBtn}
+       <button class="small" onclick="closeTicket('${t.id}')">强制完结</button>`;
+        } else {
+          actions = `<button class="small" onclick="viewTicketChat('${t.id}')">查看聊天记录</button>
+       <button class="small" onclick="exportTicketChat('${t.id}')">导出</button>`;
+        }
+        return `<tr>
+      <td class="mono">${t.id}</td>
+      <td class="mono">${esc(t.lister_id)}</td>
+      <td class="mono">${esc(t.responder_id)}</td>
+      <td class="mono">${esc(t.monitor_id)}</td>
+      <td>${esc(t.trade_domain)}/${esc(t.trade_type)}</td>
+      <td>${esc(t.detail)}</td>
+      <td>${t.is_active ? '<span class="badge active">进行中</span>' : '<span class="badge inactive">已完结</span>'}</td>
+      <td>${disputed ? '<span class="badge banned">争议</span>' : '<span class="badge active">正常</span>'}</td>
+      <td>${actions}</td>
+    </tr>`;
+      }).join('');
+      document.getElementById('content').innerHTML = `
+    <div class="toolbar">
+      <select id="ticket-status">
+        <option value="" ${status === '' ? 'selected' : ''}>全部状态</option>
+        <option value="active" ${status === 'active' ? 'selected' : ''}>进行中</option>
+        <option value="closed" ${status === 'closed' ? 'selected' : ''}>已完结</option>
+      </select>
+      <input id="ticket-id" placeholder="工单 ID" value="${esc(ticketId)}">
+      <button onclick="renderTickets()">查询</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>挂单方</th><th>接单方</th><th>管理者</th><th>领域/类型</th><th>详情</th><th>状态</th><th>争议</th><th>操作</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+    }
+
+    async function viewTicketChat(id) {
+      try {
+        const t = await api(`/api/tickets/${id}`);
+        const messages = t.chat_messages || [];
+        const body = document.createElement('div');
+        body.innerHTML = `
+      <div class="muted" style="font-size:12px;margin-bottom:8px;">
+        工单 #${esc(t.id)} · ${esc(t.trade_domain)}/${esc(t.trade_type)} · ${esc(t.detail)}<br>
+        挂单方 ${esc(t.lister_id)} ↔ 接单方 ${esc(t.responder_id)} · 创建 ${esc(t.created_at || '')} · 完结 ${esc(t.closed_at || '')}
+      </div>
+      <div style="max-height:60vh;overflow-y:auto;border:1px solid #e5e7eb;border-radius:6px;padding:8px;">
+        ${messages.length ? messages.map(renderChatMessage).join('') : '<div class="muted">无聊天记录</div>'}
+      </div>`;
+        openModal(`聊天记录 #${id}`, () => body, async () => true);
+      } catch (e) { setError(e); }
+    }
+
+    async function exportTicketChat(id) {
+      try {
+        const res = await fetch(`/api/tickets/${id}/export`, { headers: headers() });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || res.statusText);
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ticket_${id}_chat.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) { setError(e); }
+    }
+
+    function attachmentUrl(path) {
+      return '/api/attachments?path=' + encodeURIComponent(path) + '&token=' + encodeURIComponent(TOKEN);
+    }
+
+    function attachmentHtml(path) {
+      const url = attachmentUrl(path);
+      const u = esc(url);
+      const label = esc(path);
+      const ext = (String(path).split('.').pop() || '').toLowerCase();
+      if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'avif'].includes(ext)) {
+        return `<a href="${u}" target="_blank" title="${label}"><img src="${u}" alt="${label}" loading="lazy" onerror="this.style.display='none'" style="max-width:220px;max-height:140px;border-radius:4px;border:1px solid #e5e7eb;display:block;margin-top:6px;"></a>`;
+      }
+      if (['mp4', 'webm', 'mov', 'm4v', 'ogg', 'ogv'].includes(ext)) {
+        return `<video src="${u}" controls preload="metadata" onerror="this.style.display='none'" style="max-width:360px;max-height:240px;margin-top:6px;border-radius:4px;background:#000;"></video>`;
+      }
+      return `<div style="margin-top:6px;"><a href="${u}" target="_blank" download>📎 ${label}</a></div>`;
+    }
+
+    function renderChatMessage(m) {
+      const atts = (m.attachments || []).map(attachmentHtml).join('');
+      return `<div style="margin-bottom:8px;border-bottom:1px dashed #e5e7eb;padding-bottom:6px;">
+    <div style="font-size:12px;color:#2563eb;">${esc(m.author_name)} <span class="muted">(${esc(m.author_id)})</span></div>
+    <div class="muted" style="font-size:11px;">${esc(m.created_at || '')}</div>
+    <div style="white-space:pre-wrap;">${esc(m.content)}</div>
+    ${atts}
+  </div>`;
+    }
+
+    async function renderReviews() {
+      const userId = document.getElementById('review-user') ? document.getElementById('review-user').value.trim() : '';
+      const domain = document.getElementById('review-domain') ? document.getElementById('review-domain').value.trim() : '';
+      const type = document.getElementById('review-type') ? document.getElementById('review-type').value.trim() : '';
+      const params = new URLSearchParams({ limit: '500' });
+      if (userId) params.set('user_id', userId);
+      if (domain) params.set('trade_domain', domain);
+      if (type) params.set('trade_type', type);
+      const { data } = await api('/api/reviews?' + params);
+      const rows = data.map(r => `<tr>
+      <td class="mono">${r.id}</td>
+      <td class="mono">${esc(r.user_id)}</td>
+      <td>${esc(r.trade_domain)}</td>
+      <td>${esc(r.trade_type)}</td>
+      <td>${r.total_trades}</td>
+      <td>${r.total_score}</td>
+      <td>${r.average == null ? '-' : r.average}</td>
+      <td>${r.star_1}</td>
+      <td>${r.star_2}</td>
+      <td>${r.star_3}</td>
+      <td>${r.star_4}</td>
+      <td>${r.star_5}</td>
+    </tr>`).join('');
+      document.getElementById('content').innerHTML = `
+    <div class="toolbar">
+      <input id="review-user" placeholder="用户 ID" value="${esc(userId)}">
+      <input id="review-domain" placeholder="领域（如 WoW_Forever）" value="${esc(domain)}">
+      <input id="review-type" placeholder="类型（如 currency/items）" value="${esc(type)}">
+      <button onclick="renderReviews()">查询</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>记录ID</th><th>用户ID</th><th>领域</th><th>类型</th><th>总交易</th><th>总评分</th><th>平均分</th><th>1星</th><th>2星</th><th>3星</th><th>4星</th><th>5星</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+    }
+
+    async function closeTicket(id) {
+      if (!confirm('确认强制完结该工单（默认五星评价并归档）？')) return;
+      try {
+        const r = await api(`/api/tickets/${id}/close`, { method: 'POST' });
+        if (!r.closed) alert('未完结：工单可能已完结或处于争议中');
+        render();
+      } catch (e) { setError(e); }
+    }
+    async function setDispute(id, dispute) {
+      try { await api(`/api/tickets/${id}/dispute`, { method: 'POST', body: JSON.stringify({ dispute }) }); render(); }
+      catch (e) { setError(e); }
+    }
+
+    render();
+  </script>
+</body>
+
+</html>

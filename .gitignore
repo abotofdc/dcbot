@@ -1,0 +1,108 @@
+# ==========================================
+# 字节码与缓存文件 (Byte-compiled / generated files)
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ==========================================
+# 虚拟环境 (Virtual Environments)
+# ==========================================
+venv/
+env/
+ENV/
+.venv/
+.env/
+env.bak/
+venv.bak/
+
+# ==========================================
+# 环境变量与敏感信息 (Environment Variables & Secrets)
+# ==========================================
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+dc_bot.json
+dcbot.db
+dcbot.db-shm
+dcbot.db-wal
+file_storage/
+
+# ==========================================
+# 打包与发布文件 (Distribution / packaging)
+# ==========================================
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==========================================
+# 测试与代码质量工具 (Testing & Code Quality)
+# ==========================================
+# pytest
+.pytest_cache/
+.cache
+.ruff_cache/
+
+# coverage / unittest
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# mypy / pyright
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyright/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# ==========================================
+# 编辑器与 IDE 配置 (IDEs & Editors)
+# ==========================================
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# PyCharm / IntelliJ
+.idea/
+
+# Sublime / Vim
+*.sublime-workspace
+*.swp
+*.swo
+
+# ==========================================
+# 操作系统级文件 (OS generated files)
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

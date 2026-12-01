@@ -1,0 +1,176 @@
+{
+  "menu": {
+    "_": "Menu",
+    "description": {
+      "_": "Welcome to Player's Matchmaking, a trading platform for players and gamers."
+    },
+    "user_info": "Current User: {username}\nLanguage: {language}",
+    "market": {
+      "_": "Market",
+      "description": "Start trading"
+    }
+  },
+  "item": {},
+  "listing": {
+    "_": "Listing",
+    "description": "Create a listing to trade with other users",
+    "edit": "Edit Listing(limited edits)",
+    "detail": {
+      "_": "Details",
+      "placeholder": "Details for your listing (optional, max 128 characters)"
+    },
+    "amount": {
+      "_": "Amount",
+      "placeholder": "Amount (required, max 32 characters)"
+    },
+    "rate": {
+      "_": "Rate",
+      "placeholder": "Rate in USD (required, max 32 characters)"
+    },
+    "method": {
+      "_": "Method",
+      "placeholder": "Trade and payment method (required, max 128 characters)"
+    },
+    "fixed_price": "Fixed price (non-negotiable)?",
+    "create_category_warning": "Please select a trade type and trade intent first",
+    "create_detail_warning": "Please fill in all required fields as instructed",
+    "on_create_success": "Listing created successfully! View it here: {channel_link}",
+    "on_delete_success": "Listing deleted successfully."
+  },
+  "ticket": {
+    "_": "Ticket",
+    "panel": "Ticket Panel",
+    "attention": "Please follow the channel rules. Trade with caution and stay safe. This channel is for trade communication only, and all trading risks are borne by the users.",
+    "tips": "After the trade is complete, please leave a ⭐ rating and click ✔️ to mark it as completed.\nIf you do not rate or mark the trade as completed before the time limit expires, the order will be automatically marked as completed with a five-star rating.\nIf you encounter any issues during the trade, please contact an administrator as soon as possible.",
+    "on_create_success": "Ticket created successfully! Go to the channel to start trading: {channel_link}",
+    "on_review_success": "Thank you for your review! You can edit it before the trade ends if needed.",
+    "on_close_success": "You have confirmed closing this order. The trade will officially end once the other party confirms. If you have any issues, please contact an administrator.",
+    "comment": {
+      "_": "Trade Review",
+      "placeholder": "Enter your trade review (max 512 characters)"
+    },
+    "on_dispute_start": "This trade is now under dispute. While a dispute is open, the trade will not close automatically. Please resolve it with the other party or contact an administrator for help.",
+    "on_dispute_end": "The dispute has been closed. This trade will now close automatically as usual."
+  },
+  "account": {
+    "_": "My Account",
+    "profile": "Profile",
+    "description": "Manage my account",
+    "username": "Username",
+    "total_donated": "Total Donated",
+    "total_trades": "Total Trades",
+    "monthly_trades": "Monthly Trades",
+    "daily_trades": "Daily Trades",
+    "concurrent_trades": "Active Trades",
+    "monthly_listings": "Monthly Listings",
+    "daily_listings": "Daily Listings",
+    "concurrent_listings": "Active Listings",
+    "is_banned": "Banned",
+    "vip_level": "VIP Level",
+    "created_at": "Joined Server"
+  },
+  "review": {
+    "_": "Trade Review",
+    "description": "View my trade review",
+    "search_warning": "Please select a trade domain and trade type first",
+    "total_trades": "Total Trades",
+    "avg_trade_rating": "Rating"
+  },
+  "donate": {
+    "_": "Donate"
+  },
+  "rules": {
+    "_": "Rules",
+    "donation": "Donation",
+    "server_rules": {
+      "_": "Server Rules",
+      "description": "\n- __**Disclaimer of Liability:**__\n    - All trades and transactions conducted through this server are done at your own risk.\n    - The server and its staff bear no responsibility for any trades, bans, or in-game mutes.\n    - All donations are non-refundable and cannot be transferred to another user.\n- __**Decimal Places for Offers:**__\n    - Listing rates may use at most three decimal places (e.g. 0.195) to prevent petty undercutting.\n    - Do not repost an offer just to undercut others by a tiny rate difference.\n- __**Transcripts:**__\n    - Trade transcripts are available on the admin's server only. You may request a specific trade ticket and we will send it to you via email.\n    - Transcripts are not sent by DM.\n- __**Trade System Abuse:**__\n    - Any abuse of the trade system may result in revocation of trade privileges or removal from the server, regardless of donations.\n    - This includes spam posting, excessive undercutting, falsifying completions, and bypassing any limits.\n    - Do not repeatedly delete and repost listings to bump your listing to the top of a channel.\n- __**Staff Vouching:**__\n    - Server staff will never vouch for trades or traders.\n    - Claims such as \"staff knows me\" or \"I trade with staff often\" are not endorsements and will not be treated as such.\n    - You are responsible for doing your own checks before trading.\n- __**Sponsorships:**__\n    - Paid sponsorships are advertising only, not a vouch, guarantee, or endorsement from this server.\n    - Sponsors are not immune to the rules; violations may still result in a ban.\n- __**Vouch Pages:**__\n    - Do not use another member's Forum vouch/feedback thread or ask for vouches /Feedbacks on someone else's page.\n    - Build your own reputation through your own vouches/feedbacks.\n    - Link your own vouch/feedback thread to your account. Use the server's vouch /Feedback system in tickets instead of sending Forum links.\n- __**Proxy Trading:**__\n    - If someone trades on your account or on your behalf, you remain fully responsible for their actions.\n    - Staff action against a proxy or alt trader may also apply to the account owner.\n- __**Server Invites:**__\n    - Do not invite users to any other server or website. This will result in a ban.\n- __**Direct Messages:**__\n    - Never advertise in users' direct messages.\n    - Do not DM users to buy or sell gold in order to bypass the listing and ticket system.\n    - Always use the ticket system.\n    - Falsifying or manipulating completed trade counts will result in a reset and/or trade ban.\n- __**Weekly Trade Limits:**__\n    - Weekly trade limits apply based on your donation tier and are enforced automatically.\n    - Hitting your cap removes your sales channel access until the Monday reset or until you have an active subscription.\n    - Attempting to bypass limits with alts or referral abuse may result in a ban.\n- __**Crypto & Payments:**__\n    - Do not accept or start a trade if you are unable to pay immediately, unless both parties explicitly agree otherwise in the ticket.\n    - When paying by crypto, use the wallet address confirmed in the ticket.\n    - If no payment timeframe is agreed in the ticket, payment must be sent within 10 minutes.\n    - Deliberately delaying payment after receiving GP, or sending the wrong amount without agreement, may be treated as scam behavior.\n    - Chargebacks or payment reversals after a completed trade will result in a trade ban.\n- __**Alt Accounts & Ban Evasion:**__\n    - Using alternate accounts to bypass a trade ban, weekly limit, or prior removal is not allowed.\n    - Staff may link accounts by behavior, payment details, or other evidence at their discretion.\n- __**Fixed Rate Listings:**__\n    - When a listing shows Fixed Rate, both parties should treat that price as agreed.\n    - Only open a fixed-rate listing if you accept the rate shown.\n    - If you want to negotiate, use a listing without Fixed Rate.\n"
+    }
+  },
+  "help": {
+    "_": "Help",
+    "how_to_trade": {
+      "_": "How to Trade",
+      "description": "- __**How to create an offer?**__\n    - Click 🪙︙Create an offer in 🔄┋create.\n    - Select one of the options and enter your offer. For example, for a rate of 0.134, enter 134.\n    - Your offer will be posted in one of the display channels for someone to accept.\n    - You can also remove your listing from the display channels.\n\n- __**How to accept an offer?**__\n    - Click ✔️ in one of the display channels. A private ticket will be created for you and the other user.\n    - Verify who you are trading with by confirming that the UID matches via Forum or other methods.\n\n- __**Who goes first?**__\n    - That is up to the two of you. Server admins will not be held responsible, so do your own checks!\n\n- __**How to complete a trade?**__\n    - Use the command `!c` to mark the trade as complete. False completions will not be tolerated!"
+    },
+    "faq": "FAQ",
+    "about": "About us"
+  },
+  "common": {
+    "market": {
+      "list": {
+        "_": "List"
+      },
+      "search": {
+        "_": "Search"
+      }
+    },
+    "language": {
+      "_": "Language",
+      "en-US": {
+        "_": "English-US"
+      },
+      "zh-CN": {
+        "_": "简体中文"
+      }
+    },
+    "permission": {
+      "_": "Permission Level",
+      "user": "User",
+      "admin": "Admin"
+    },
+    "bool_status": {
+      "_": "bool_status",
+      "true": "Yes",
+      "false": "No"
+    },
+    "trade_domain": {
+      "_": "Trade Domain",
+      "osrs": "OSRS",
+      "runescape3": "Runescape 3",
+      "WoW_Forever_US": "World of Warcraft: Forever (US)",
+      "WoW_Forever_EU": "World of Warcraft: Forever (EU)"
+    },
+    "trade_type": {
+      "_": "Trade Type",
+      "items": "Items",
+      "boosting": "Boosting",
+      "currency": "Currency",
+      "accounts": "Accounts"
+    },
+    "trade_intent": {
+      "_": "Trade Intent",
+      "wtb": "Want to Buy",
+      "wts": "Want to Sell"
+    }
+  },
+  "warning": {
+    "banned": {
+      "_": "Banned Warning",
+      "description": "You have been banned and can no longer use this service. If you have any questions, please contact an administrator."
+    }
+  },
+  "error": {
+    "_": "Error",
+    "no_permission": "User {username} does not have permission to perform this action. They may have been banned or reached a trade/listing limit, or this action may be restricted to owners and admins.",
+    "duplicate_listing": "User {username} already has an identical listing. Please delete the existing listing before creating a new one.",
+    "no_admin_user": "No registered admin user found. Please contact the server owner or an admin.",
+    "listing_no_active": "This listing has been deleted or has expired and can no longer be traded.",
+    "listing_not_found": "Listing not found. It may have been deleted or expired.",
+    "self_trade": "You cannot trade with yourself. Please choose another user's listing.",
+    "user_not_found": "User {username} not found. They may have left the server or been banned.",
+    "user_leave_server": "User {username} has left the server",
+    "ticket_channel_full": "The trade channel is full, so a new trade ticket cannot be created. Please try again later.",
+    "ticket_channel_create_fail": "Failed to create the trade ticket. Please try again later.",
+    "ticket_channel_not_found": "Ticket channel not found. It may have been deleted or expired. Please try again.",
+    "ticket_not_found": "Ticket not found. It may have been deleted or expired. Please try again.",
+    "unknown_error": {
+      "_": "Unknown Error",
+      "description": "An unknown error occurred. Please try again later. If you have any questions, please contact an administrator."
+    }
+  },
+  "locale_auto_detect": {
+    "_": "Locale Auto Detect",
+    "description": "Your Discord client language does not match your account language.\nWould you like to switch to it?"
+  }
+}

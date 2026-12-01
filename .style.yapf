@@ -1,0 +1,31 @@
+[style]
+
+based_on_style = google
+
+
+indent_width = 4
+continuation_indent_width = 4
+column_limit = 120
+
+
+split_before_first_argument = false
+split_before_named_assigns = false
+split_before_expression_after_opening_paren = false
+split_complex_comprehension = true
+
+
+dedent_closing_brackets = true
+coalesce_brackets = true
+spaces_around_dict_delimiters = false
+
+
+spaces_around_power_operator = true
+spaces_around_default_or_named_assign = false
+space_between_ending_comma_and_closing_bracket = false
+
+
+blank_line_before_nested_class_or_def = true
+blank_lines_around_top_level_definition = 2
+
+split_all_comma_separated_values = true
+split_arguments_when_comma_terminated = true

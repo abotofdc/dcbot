@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 版本控制 / 编辑器
+.git/
+.gitignore
+.gitee/
+.vscode/
+.idea/
+
+# 运行时数据与敏感配置（勿打入镜像，运行时通过挂载提供）
+dcbot.db
+dcbot.db-shm
+dcbot.db-wal
+dc_bot.json
+file_storage/
+
+# 文档与辅助脚本
+docs/
+tools/
+*.md
+format.bat
+.style.yapf
