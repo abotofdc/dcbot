@@ -34,6 +34,17 @@ class UserTradeIntent(str, Enum):
     WTB = "wtb"
     WTS = "wts"
 
+class UserTradeRealm(str, Enum):
+    EVERLOOK = "everlook"
+    NOSTALRIUS = "nostalrius"
+    ELYSIUM = "elysium"
+    OTHER = "other"
+
+class UserTradeFaction(str, Enum):
+    ALLIANCE = "alliance"
+    HORDE = "horde"
+    NEUTRAL = "neutral"
+
 
 @dataclass
 class ListingDetail:

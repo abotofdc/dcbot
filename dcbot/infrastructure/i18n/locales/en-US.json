@@ -67,7 +67,8 @@
     "concurrent_listings": "Active Listings",
     "is_banned": "Banned",
     "vip_level": "VIP Level",
-    "created_at": "Joined Server"
+    "created_at": "Joined Server",
+    "forum_feedback": "Forum Feedback"
   },
   "review": {
     "_": "Trade Review",

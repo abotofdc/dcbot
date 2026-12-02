@@ -66,6 +66,7 @@ class AccountController(BaseController):
             total_donated=user.total_donated,
             is_banned=user.is_banned,
             vip_level=user.vip_level,
+            forum_link=f"https://ownedcore.com/search?q={user.username}",
             translator=cur_translator,
         )
 

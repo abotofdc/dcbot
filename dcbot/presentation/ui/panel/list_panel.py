@@ -12,7 +12,7 @@ from discord.ui import Item
 
 from dcbot.common.dc_formatter import DCFormatter
 from dcbot.common.dc_reply import safe_reply
-from dcbot.common.types import ListingAmount, ListingDetail, ListingMethod, ListingRate, UserTradeDomain, UserTradeType, UserTradeIntent
+from dcbot.common.types import ListingAmount, ListingDetail, ListingMethod, ListingRate, UserTradeDomain, UserTradeType, UserTradeIntent, UserTradeRealm, UserTradeFaction
 from dcbot.domain.listing.service import ListingService
 from dcbot.error import DuplicateListingError, ListingNotFoundError, NoPermissionError, UserNotFoundError
 from dcbot.infrastructure.persistence.models import ListingModel
@@ -144,7 +144,7 @@ class ListPanel:
 ```
 """.strip()
 
-        embed.description = "\n\n".join([list_info, user_info])
+        embed.description = "\n".join([list_info, user_info])
         if avatar_url is not None:
             embed.set_thumbnail(url=avatar_url)
         return embed
@@ -216,7 +216,30 @@ class ListPanelOperationButton(
         interaction: discord.Interaction,
         ticket_controller: TicketControllerProtocol,
     ) -> None:
-        await ticket_controller.create_ticket_panel(interaction, self.listing_id)
+        try:
+            # Проверяем, что interaction не пустой
+            if not interaction:
+                print("ERROR: interaction is None")
+                return
+            
+            # Вызываем создание тикета
+            print(f"DEBUG: Creating ticket for listing {self.listing_id}")
+            await ticket_controller.create_ticket_panel(interaction, self.listing_id)
+            print(f"DEBUG: Ticket created successfully")
+            
+        except Exception as e:
+            # Если что-то пошло не так, выводим ошибку в консоль
+            print(f"ERROR in _contract_callback: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            # Пытаемся ответить пользователю, чтобы он не видел "вечную загрузку"
+            try:
+                await interaction.response.send_message(
+                    f"Error creating ticket: {str(e)}",
+                    ephemeral=True
+                )
+            except:
+                pass
 
     async def _delete_callback(
         self,
@@ -312,8 +335,12 @@ class ListApplyPanelViewModel:
     trade_type: Union[UserTradeType, None]
     trade_intent: Union[UserTradeIntent, None]
     is_fixed_price: Union[bool, None]
-    create_new_listing: CreateListingCallback  # 对UI层隐藏具体的返回类型
-    render_new_listing: RenderNewListingCallback  # 对UI层隐藏具体的返回类型
+    
+    create_new_listing: CreateListingCallback
+    render_new_listing: RenderNewListingCallback
+
+    trade_realm: Union[UserTradeRealm, None] = None
+    trade_faction: Union[UserTradeFaction, None] = None
 
 
 class ListApplyPanel:
@@ -363,12 +390,19 @@ class ListApplyPanelView(discord.ui.View):
             ) for trade_intent in UserTradeIntent
         ]
 
-        self.select_is_fixed_price.placeholder = f"🪙 : {translator('listing.fixed_price')}"
-        self.select_is_fixed_price.options = [
-            discord.SelectOption(label=translator(f"common.bool_status.true"),
-                                 value="yes"),
-            discord.SelectOption(label=translator(f"common.bool_status.false"),
-                                 value="no")
+        # ВНИМАНИЕ: select_is_fixed_price перенесен в модальное окно (ListApplyPanelModal)
+        # Убираем настройку из __init__, чтобы освободить место для Realm и Faction
+
+        self.select_realm.placeholder = "🌍 : Realm"
+        self.select_realm.options = [
+            discord.SelectOption(label=r.value.capitalize(), value=r.value)
+            for r in UserTradeRealm
+        ]
+
+        self.select_faction.placeholder = "⚔️ : Faction"
+        self.select_faction.options = [
+            discord.SelectOption(label=f.value.capitalize(), value=f.value)
+            for f in UserTradeFaction
         ]
 
         self.button_create.label = "➕"
@@ -378,46 +412,53 @@ class ListApplyPanelView(discord.ui.View):
     async def select_trade_type(self, interaction: discord.Interaction, select: discord.ui.Select):
         if not select.values:
             return
-
         selected_value = select.values[0]
-        # 根据选择的交易领域执行相应的操作
         trade_type = UserTradeType(selected_value)
         self._view_model.trade_type = trade_type
-        await interaction.response.defer()  # 延迟响应，避免超时
+        await interaction.response.defer()
 
     # ------------------ Row 1: trade intent Select ------------------
     @discord.ui.select(row=1)
     async def select_trade_intent(self, interaction: discord.Interaction, select: discord.ui.Select):
         if not select.values:
             return
-
         selected_value = select.values[0]
-        # 根据选择的交易意图执行相应的操作
         trade_intent = UserTradeIntent(selected_value)
         self._view_model.trade_intent = trade_intent
-        await interaction.response.defer()  # 延迟响应，避免超时
+        await interaction.response.defer()
 
-    # ------------------ Row 2: is fixed price Select ------------------
-    @discord.ui.select(row=2)
+    # ------------------ Row 2: is fixed price Select (ОСТАВЛЕН В КОДЕ, НО НЕ В МЕНЮ) ------------------
     async def select_is_fixed_price(self, interaction: discord.Interaction, select: discord.ui.Select):
+        # Этот метод больше не вызывается из View, но остается для совместимости
         if not select.values:
             return
-
         selected_value = select.values[0]
         self._view_model.is_fixed_price = selected_value == "yes"
-        await interaction.response.defer()  # 延迟响应，避免超时s
+        await interaction.response.defer()
 
-    # ------------------ Row 3: create btn ------------------
-    @discord.ui.button(row=3, style=discord.ButtonStyle.green)
+    # ------------------ Row 2: realm Select ------------------
+    @discord.ui.select(row=2)
+    async def select_realm(self, interaction: discord.Interaction, select: discord.ui.Select):
+        if not select.values:
+            return
+        self._view_model.trade_realm = UserTradeRealm(select.values[0])
+        await interaction.response.defer()
+
+    # ------------------ Row 3: faction Select ------------------
+    @discord.ui.select(row=3)
+    async def select_faction(self, interaction: discord.Interaction, select: discord.ui.Select):
+        if not select.values:
+            return
+        self._view_model.trade_faction = UserTradeFaction(select.values[0])
+        await interaction.response.defer()
+
+    # ------------------ Row 4: create btn ------------------
+    @discord.ui.button(row=4, style=discord.ButtonStyle.green)
     async def button_create(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """创建挂单按钮的回调函数：根据选择的交易领域、类型和意图创建挂单。"""
-        translator = self._view_model.translator
-
-        if self._view_model.trade_type and self._view_model.trade_intent:
-            modal = ListApplyPanelModal(self._view_model)
-            await interaction.response.send_modal(modal)
-        else:
-            await interaction.response.send_message(translator("listing.create_category_warning"), ephemeral=True)
+        """创建挂单按钮的回调函数。"""
+        # Просто открываем модальное окно. Проверка будет внутри on_submit.
+        modal = ListApplyPanelModal(self._view_model)
+        await interaction.response.send_modal(modal)
 
 
 class ListApplyPanelModal(discord.ui.Modal):
@@ -467,23 +508,29 @@ class ListApplyPanelModal(discord.ui.Modal):
     async def on_submit(self, interaction: discord.Interaction) -> None:
 
         # 校验用户输入的内容是否符合要求
-        if self._view_model.trade_domain is None or self._view_model.trade_type is None or self._view_model.trade_intent is None or self._view_model.is_fixed_price is None:
-            # 如果不符合要求，发送错误提示并返回
+                # 校验用户输入的内容是否符合要求
+        if not all([
+            self._view_model.trade_type,
+            self._view_model.trade_intent,
+            self._view_model.trade_realm,
+            self._view_model.trade_faction
+        ]):
             await interaction.response.send_message(
-                self._view_model.translator("listing.create_detail_warning"),
+                self._view_model.translator("listing.create_category_warning"),
                 ephemeral=True
             )
             return
 
-        # 如果符合要求，调用 create_listing 方法创建挂单
         try:
+            full_detail = f"[{self._view_model.trade_realm.value.upper()}] [{self._view_model.trade_faction.value.upper()}] {self.detail.value}"
+
             listing, channel = await self._view_model.create_new_listing(
                 user_id=interaction.user.id,
                 trade_domain=self._view_model.trade_domain,
                 trade_type=self._view_model.trade_type,
                 trade_intent=self._view_model.trade_intent,
-                is_fixed_price=self._view_model.is_fixed_price,
-                detail=ListingDetail(self.detail.value),
+                is_fixed_price=False,  # <-- ЗАМЕНИТЬ НА False (вместо self._view_model.is_fixed_price)
+                detail=ListingDetail(full_detail),
                 amount=ListingAmount(self.amount.value),
                 rate=ListingRate(self.rate.value),
                 method=ListingMethod(self.method.value),

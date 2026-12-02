@@ -186,8 +186,8 @@ class AccountPanelView(discord.ui.View):
     # ------------------ Row 1: donate Button ------------------
     @discord.ui.button(row=1, style=discord.ButtonStyle.green, custom_id="donate_button")
     async def button_donate(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """捐赠按钮的回调函数。"""
-        await interaction.response.send_message("todo", ephemeral=True)
+        """捐赠按钮的回调函数：创建私密工单频道。"""
+        await interaction.response.send_message("🎫 Creating a donation ticket... (Logic coming soon)", ephemeral=True)
 
 
 # 别人的账户信息面板，展示其他用户的基本信息、交易信誉以及外部论坛好评链接
@@ -199,9 +199,8 @@ class ProfilePanelViewModel:
     total_donated: float
     is_banned: bool
     vip_level: int
-
+    forum_link: str
     translator: Callable[..., str]
-
 
 class ProfilePanel:
     """他人账户信息面板：负责渲染其他用户档案"""
@@ -232,6 +231,8 @@ class ProfilePanel:
             formatter(translator('account.vip_level'), f"{self._view_model.vip_level}"),
             "",
             formatter(translator('account.created_at'), f"{self._view_model.created_at.strftime('%Y-%m-%d %H:%M:%S')}"),
+            "",
+            formatter(translator('account.forum_feedback'), f"[Click here]({self._view_model.forum_link})" if self._view_model.forum_link else "N/A") # <--- ДОБАВЛЯЕМ ССЫЛКУ
         ])
 
         embed.description = stats_text

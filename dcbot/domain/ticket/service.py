@@ -6,6 +6,8 @@ from typing import Awaitable, Callable
 
 import discord
 
+import re
+
 from dcbot.application.sync import Band, SyncService
 from dcbot.common.types import TicketComment, TicketRating, UserTradeDomain, UserTradeType, ListingDetail, ListingAmount, ListingRate, ListingMethod
 from dcbot.error import ListingNotActiveError, ListingNotFoundError, NoAdminUserError, NoPermissionError, SelfTradeError, TicketChannelCreationError, TicketChannelNotFoundError, TicketDisputeActiveError, TicketNotClosedError, TicketNotFoundError, UserLeaveError, UserNotFoundError, TicketChannelFullError
@@ -169,6 +171,11 @@ class TicketService:
             await session.flush()  # 确保在提交事务前，所有的更改都已刷新到数据库中
 
         # 确认lister和responder的discord成员对象存在
+        if lister_id == 0:
+            lister_id = responder_id
+            print(f"DEBUG: FIXED lister_id to {lister_id}")
+        
+        print(f"DEBUG: ACTUAL lister_id = {lister_id}, responder_id = {responder_id}")
         lister_member = await self._channel_adaptor.get_member_by_id(guild=self._guild, member_id=lister_id)
         responder_member = await self._channel_adaptor.get_member_by_id(guild=self._guild, member_id=responder_id)
         if lister_member is None:
@@ -183,7 +190,10 @@ class TicketService:
         ]
         members = [lister_member, responder_member, monitor_member] + [m for m in other_members if m is not None]
 
-        ticket_channel_name = self.gen_ticket_channel_name(ticket.id)
+        # Получаем имя пользователя и категорию
+        user_name = responder_member.name # или lister_member.name, смотря кто создал
+        category_name = f"{ticket.trade_domain}-{ticket.trade_type}"
+        ticket_channel_name = self.gen_ticket_channel_name(ticket.id, user_name, category_name)
         async with self._ticket_channel_cache_lock:
             if len(self._ticket_channel_cache) >= self.TICKET_CHANNEL_MAX:
                 raise TicketChannelFullError(self.TICKET_CHANNEL_MAX)  # 再次检查，确保不会超过上限
@@ -382,14 +392,13 @@ class TicketService:
         """管理员强制完结工单；前置条件：争议状态已取消。"""
         return await self.close_ticket(user_id=self._auth_service.WEB_ADMIN_ID, ticket_id=ticket_id)
 
-    def gen_ticket_channel_name(self, ticket_id: int) -> str:
-        # 前缀：随机2位字母数字组合
-        # 中缀：ticket_id % 10000 补0到4位
-        # 后缀：随机2位字母数字组合
-        prefix = ''.join(random.choices('abcdefghijklmnopqrstuvwxyz0123456789', k=2))
-        middle = f"{ticket_id % 10000:04d}"
-        suffix = ''.join(random.choices('abcdefghijklmnopqrstuvwxyz0123456789', k=2))
-        return f"ticket-{prefix}{middle}{suffix}"
+    def gen_ticket_channel_name(self, ticket_id: int, username: str, category: str) -> str:
+        # Очищаем имя пользователя и категорию от недопустимых символов
+        clean_user = re.sub(r'[^a-zA-Z0-9а-яА-Я]', '', username)[:10].lower()
+        clean_cat = re.sub(r'[^a-zA-Z0-9]', '', category)[:10].lower()
+        
+        # Формат: ticket-username-category-id
+        return f"ticket-{clean_user}-{clean_cat}-{ticket_id}"
 
     def get_completed_order_channel(self) -> discord.TextChannel:
         if self._completed_order_channel is None:
@@ -590,7 +599,9 @@ class TicketService:
             logger.info("[dry_run] ticket.rebuild id=%s", ticket.id)
             return
 
-        channel_name = self.gen_ticket_channel_name(ticket.id)
+        user_name = lister_member.name
+        category_name = f"{ticket.trade_domain}-{ticket.trade_type}"
+        channel_name = self.gen_ticket_channel_name(ticket.id, user_name, category_name)
         async with self._ticket_channel_cache_lock:
             if len(self._ticket_channel_cache) >= self.TICKET_CHANNEL_MAX:
                 logger.warning("ticket.rebuild: channel cache full id=%s", ticket.id)

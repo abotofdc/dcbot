@@ -1,8 +1,8 @@
 {
-    "discord_bot_token": "XXX",
+    "discord_bot_token": "MTU3NzM1MTc2Mjk1ODg3NjcyMg.GN89fJ.IXwcTVOIU8NsYklMb4LFtnYEPgFFHUBwD-iEM8",
     "database_url": "sqlite+aiosqlite:////data/dcbot.db",
     "proxy_url": "http://host.docker.internal:1081",
-    "guild_id": 1375363997007609937,
+    "guild_id": 1375363997586559057,
     "admin_ids": [
     ],
     "file_storage_path": "/data/file_storage",

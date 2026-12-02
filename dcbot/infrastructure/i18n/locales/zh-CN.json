@@ -67,7 +67,8 @@
     "concurrent_listings": "当前挂单数量",
     "is_banned": "服务器封禁",
     "vip_level": "VIP等级",
-    "created_at": "加入服务器时间"
+    "created_at": "加入服务器时间",
+    "forum_feedback": "论坛反馈"
   },
   "review": {
     "_": "交易评价",
