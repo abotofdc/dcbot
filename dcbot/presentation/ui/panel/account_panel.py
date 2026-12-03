@@ -187,7 +187,16 @@ class AccountPanelView(discord.ui.View):
     @discord.ui.button(row=1, style=discord.ButtonStyle.green, custom_id="donate_button")
     async def button_donate(self, interaction: discord.Interaction, button: discord.ui.Button):
         """捐赠按钮的回调函数：创建私密工单频道。"""
-        await interaction.response.send_message("🎫 Creating a donation ticket... (Logic coming soon)", ephemeral=True)
+        bot = interaction.client
+        ticket_controller = bot.get_controller("TicketController")
+        
+        try:
+            await ticket_controller.create_ticket_panel(interaction, listing_id=-1)
+        except Exception as e:
+            await interaction.response.send_message(
+                f"🎫 Donation ticket feature is under construction. Error: {str(e)}",
+                ephemeral=True
+            )
 
 
 # 别人的账户信息面板，展示其他用户的基本信息、交易信誉以及外部论坛好评链接

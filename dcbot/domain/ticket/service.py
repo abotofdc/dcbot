@@ -378,7 +378,21 @@ class TicketService:
             res = ticket.is_lister_dispute or ticket.is_responder_dispute
             await session.flush()
 
-        return res  # 返回当前争议状态
+        channel = self._ticket_channel_cache.get(ticket_id)
+        if channel is None and self._guild is not None and ticket.channel_id is not None:
+            try:
+                channel = await self._channel_adaptor.get_channel_by_id(self._guild, ticket.channel_id)
+            except discord.NotFound:
+                channel = None
+
+        if channel is not None:
+            if dispute:
+                msg = "⚠️ **Dispute opened!** The other party has 24 hours to respond before an admin steps in."
+            else:
+                msg = "✅ **Dispute closed.** You can continue trading."
+            await channel.send(msg)
+
+        return res
 
     async def force_set_dispute_status(self, ticket_id: int, dispute: bool) -> bool:
         """管理员强制修改工单争议状态（挂单方与接单方同时置为同一状态）。"""
