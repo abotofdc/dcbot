@@ -209,6 +209,19 @@ class TicketPanelOperationButton(
                 interaction.user.id, ticket_id=self._ticket_id, rating=TicketRating(star_value)
             )
             await safe_reply(interaction, translator("ticket.on_review_success"), ephemeral=True)
+
+            bot = interaction.client
+            config = bot.resources.server_config
+            reviews_channel_id = config.get("reviews_channel_id")
+            if reviews_channel_id:
+                reviews_channel = interaction.guild.get_channel(reviews_channel_id)
+                if reviews_channel:
+                    await reviews_channel.send(
+                        f"⭐ **New Review from {interaction.user.name}**\n"
+                        f"Rating: {star_value}/5\n"
+                        f"Ticket: <#{interaction.channel_id}>"
+                    )
+
         except TicketNotFoundError as e:
             await safe_reply(interaction, translator("error.ticket_not_found"), ephemeral=True)
         except NoPermissionError as e:

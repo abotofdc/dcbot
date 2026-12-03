@@ -146,6 +146,13 @@ async def build_bot(config: Config) -> commands.Bot:
     await bot.add_cog(admin_controller)
     await bot.add_cog(schedule_controller)
 
+    @bot.event
+    async def on_member_join(member: discord.Member):
+        """Выдает роль Unverified новым участникам."""
+        unverified_role = discord.utils.get(member.guild.roles, name="Unverified")
+        if unverified_role:
+            await member.add_roles(unverified_role)
+
     return bot
 
 

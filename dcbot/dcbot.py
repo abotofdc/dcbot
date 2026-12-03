@@ -1,5 +1,7 @@
 from typing import TYPE_CHECKING, cast
 
+import json
+
 import discord
 from discord.ext import commands
 
@@ -42,6 +44,7 @@ class DCBotResources:
         self.ticket_service = ticket_service
         self.donation_service = donation_service
         self.admin_panel = admin_panel
+        self.server_config = {}
 
 
 class DCBot(commands.Bot):
@@ -70,7 +73,13 @@ class DCBot(commands.Bot):
         guild = self.get_guild(self.resources.guild_id)
         if guild is None:
             guild = await self.fetch_guild(self.resources.guild_id)
-
+        try:
+            with open("server_config.json", "r") as f:
+                self.resources.server_config = json.load(f)
+            print("✅ Server config loaded from file")
+        except FileNotFoundError:
+            print("⚠️ server_config.json not found. Run /setup_channels.")
+            self.resources.server_config = {}
         # await self.resources.listing_service.remove_default_category(guild=guild)
         await self.resources.listing_service.init_default_dc_channels(guild=guild)
         await self.resources.ticket_service.init_default_dc_channels(guild=guild)
@@ -101,3 +110,5 @@ class DCBot(commands.Bot):
             raise RuntimeError(f"{controller_name} cog is not loaded")
         controller = cast(T, controller)
         return controller
+    
+    

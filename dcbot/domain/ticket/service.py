@@ -220,6 +220,76 @@ class TicketService:
 
         return (ticket, lister_member, channel)
 
+    async def create_donation_ticket(self, user_id: int) -> tuple[TicketModel, discord.Member, discord.TextChannel]:
+
+        if self._guild is None or self._ticket_category is None:
+            raise ValueError("Guild or ticket category is not initialized.")
+
+        admin_ids = self._auth_service.get_registered_admin_ids()
+        if len(admin_ids) == 0:
+            raise NoAdminUserError()
+
+        # Выбираем админа для мониторинга
+        monitor_id = random.choice(list(admin_ids))
+        monitor_member = await self._channel_adaptor.get_member_by_id(guild=self._guild, member_id=monitor_id)
+        if monitor_member is None:
+            for admin_id in admin_ids:
+                monitor_member = await self._channel_adaptor.get_member_by_id(guild=self._guild, member_id=admin_id)
+                if monitor_member is not None:
+                    monitor_id = admin_id
+                    break
+            if monitor_member is None:
+                raise UserLeaveError(monitor_id)
+
+        # Создаем запись в базе (фейковое объявление)
+        async with self._database.session() as session:
+            ticket_repo = TicketRepository(session)
+            expires_at = datetime.now(timezone.utc) + timedelta(minutes=self._ticket_ttl_minutes)
+            
+            # Создаем тикет с специальными данными для доната
+            ticket = await ticket_repo.create(
+                lister_id=user_id,  # Пользователь, который донатит
+                responder_id=user_id,  # Тот же пользователь (для простоты)
+                monitor_id=monitor_id,
+                trade_domain=UserTradeDomain.WOWFOREVER_US,  # Заглушка
+                trade_type=UserTradeType.ITEMS,  # Заглушка
+                detail=ListingDetail("Donation Ticket"),
+                amount=ListingAmount("0"),
+                rate=ListingRate("0"),
+                method=ListingMethod("Donation"),
+                expires_at=expires_at,
+            )
+            session.add(ticket)
+            await session.flush()
+
+        # Создаем канал
+        user_member = await self._channel_adaptor.get_member_by_id(guild=self._guild, member_id=user_id)
+        if user_member is None:
+            raise UserLeaveError(user_id)
+
+        members = [user_member, monitor_member]
+        ticket_channel_name = self.gen_ticket_channel_name(ticket.id, user_member.name, "donation")
+        
+        async with self._ticket_channel_cache_lock:
+            channel = await self._channel_adaptor.create_private_channel(
+                guild=self._guild,
+                category=self._ticket_category,
+                channel_name=ticket_channel_name,
+                members=members,
+            )
+            if channel is None:
+                raise TicketChannelCreationError()
+            self._ticket_channel_cache[ticket.id] = channel
+
+        async with self._database.session() as session:
+            ticket_repo = TicketRepository(session)
+            t = await ticket_repo.get(ticket.id)
+            if t:
+                t.channel_id = channel.id
+                await session.flush()
+
+        return ticket, user_member, channel
+    
     async def close_ticket(self, user_id: int, ticket_id: int) -> bool:
         """归档可能需要一定时间, 调用前需要defer"""
         async with self._database.session() as session:

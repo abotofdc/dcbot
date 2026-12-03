@@ -146,7 +146,7 @@ class AccountPanel:
             permission_text = ""
 
         # 组合描述内容（通过 description 属性一次性渲染）
-        embed.description = "\n\n".join([stats_text, time_text, permission_text])
+        embed.description = "\n".join([stats_text, time_text, permission_text])
         return embed
 
 
@@ -191,10 +191,10 @@ class AccountPanelView(discord.ui.View):
         ticket_controller = bot.get_controller("TicketController")
         
         try:
-            await ticket_controller.create_ticket_panel(interaction, listing_id=-1)
+            await ticket_controller.create_donation_ticket(interaction)
         except Exception as e:
             await interaction.response.send_message(
-                f"🎫 Donation ticket feature is under construction. Error: {str(e)}",
+                f"🎫 Error creating donation ticket: {str(e)}",
                 ephemeral=True
             )
 
