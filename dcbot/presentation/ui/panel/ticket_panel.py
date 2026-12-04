@@ -275,23 +275,41 @@ class TicketPanelOperationButton(
             print(f"Error in TicketPanelOperationButton.complete_callback: {str(e)}")
 
     async def _dispute_callback(
-        self, translator: Callable[..., str], ticket_service: TicketService, is_dispute: bool,
-        interaction: discord.Interaction
+        self,
+        translator: Callable[..., str],
+        ticket_service: TicketService,
+        is_dispute: bool,
+        interaction: discord.Interaction,
     ) -> None:
-        try:
-            res = await ticket_service.set_ticket_dispute_status(
-                interaction.user.id, ticket_id=self._ticket_id, dispute=is_dispute
-            )
+      try:
+        res = await ticket_service.set_ticket_dispute_status(
+            interaction.user.id, ticket_id=self._ticket_id, dispute=is_dispute
+        )
 
-            msg = translator("ticket.on_dispute_start") if res else translator("ticket.on_dispute_end")
-            await safe_reply(interaction, msg, ephemeral=True)
-        except TicketNotFoundError as e:
-            await safe_reply(interaction, translator("error.ticket_not_found"), ephemeral=True)
-        except NoPermissionError as e:
-            await safe_reply(interaction, translator("error.no_permission", username=f"<@{e.user_id}>"), ephemeral=True)
-        except Exception as e:
-            await safe_reply(interaction, translator("error.unknown_error.description"), ephemeral=True)
-            print(f"Error in TicketPanelOperationButton.dispute_callback: {str(e)}")
+        msg = (
+            f"🚨 **Dispute Opened** by {interaction.user.mention}! This order is"
+            " now under dispute."
+            if res
+            else f"✅ **Dispute Closed** by {interaction.user.mention}."
+        )
+        await safe_reply(interaction, msg, ephemeral=False)
+      except TicketNotFoundError as e:
+        await safe_reply(
+            interaction, translator("error.ticket_not_found"), ephemeral=True
+        )
+      except NoPermissionError as e:
+        await safe_reply(
+            interaction,
+            translator("error.no_permission", username=f"<@{e.user_id}>"),
+            ephemeral=True,
+        )
+      except Exception as e:
+        await safe_reply(
+            interaction,
+            translator("error.unknown_error.description"),
+            ephemeral=True,
+        )
+        print(f"Error in TicketPanelOperationButton.dispute_callback: {str(e)}")
 
 
 class TicketPanelView(discord.ui.View):

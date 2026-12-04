@@ -316,6 +316,48 @@ If you want to negotiate, use a listing without Fixed Rate.
         await ideas_channel.send(embed=embed, view=view)
         await interaction.response.send_message("✅ Ideas panel sent to #ideas.", ephemeral=True)
 
+    @app_commands.command(
+        name="setup_start",
+        description="Создать панель в #start (только для админов)",
+    )
+    @app_commands.default_permissions(administrator=True)
+    async def setup_start(self, interaction: Interaction) -> None:
+      from dcbot.presentation.ui.panel.start_panel import StartPanelPart1, StartPanelPart2
+
+      bot = interaction.client
+      start_channel_id = bot.resources.server_config.get("start_channel_id")
+
+      if not start_channel_id:
+        await interaction.response.send_message(
+            "❌ Run /setup_channels first.", ephemeral=True
+        )
+        return
+
+      start_channel = interaction.guild.get_channel(start_channel_id)
+      if not start_channel:
+        await interaction.response.send_message(
+            "❌ Channel not found.", ephemeral=True
+        )
+        return
+
+      embed = discord.Embed(
+          title="🏛️ WoW Matchmaking",
+          description=(
+              "**⚠️ BE CAUTIOUS! ⚠️**\n**TRADE AT YOUR OWN RISK!**\n\n"
+              "**PLEASE SELECT OPTIONS FROM THE DROPDOWN BELOW.**"
+          ),
+          color=discord.Color.gold(),
+      )
+
+      await start_channel.send(embed=embed, view=StartPanelPart1())
+      await start_channel.send(view=StartPanelPart2()
+      )
+
+      await interaction.response.send_message(
+          "✅ Start panel sent.", ephemeral=True
+      )
+
+
 class RulesAgreeView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)

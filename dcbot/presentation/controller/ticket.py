@@ -1,5 +1,6 @@
 from discord import Interaction
 import discord
+import asyncio
 
 from dcbot.common.dc_reply import safe_reply
 from dcbot.domain.ticket.service import TicketService
@@ -102,15 +103,15 @@ class TicketController(BaseController):
                 user_id=interaction.user.id,
             )
 
-            bot = interaction.client
-            config = bot.resources.server_config
-            log_channel_id = config.get("donation_logs_channel_id")
-            if log_channel_id:
-                log_channel = interaction.guild.get_channel(log_channel_id)
-                if log_channel:
-                    await log_channel.send(
-                        f"💰 **New Donation Ticket** created by <@{interaction.user.id}>. Channel: {channel.mention}"
-                    )
+            # bot = interaction.client
+            # config = bot.resources.server_config
+            # log_channel_id = config.get("donation_logs_channel_id")
+            # if log_channel_id:
+            #     log_channel = interaction.guild.get_channel(log_channel_id)
+            #     if log_channel:
+            #         await log_channel.send(
+            #             f"💰 **New Donation Ticket** created by <@{interaction.user.id}>. Channel: {channel.mention}"
+            #         )
 
             await channel.send(
                 f"👋 Welcome, <@{interaction.user.id}>! This is a donation ticket. Please discuss your donation with the admin here."
@@ -121,7 +122,22 @@ class TicketController(BaseController):
             )
         except Exception as e:
             await safe_reply(interaction, f"Error creating donation ticket: {str(e)}", ephemeral=True)
-    
+
+    async def create_custom_ticket(self, interaction: Interaction, ticket_type: str) -> None:
+        _, responder_translator = await self.user_init(interaction)
+        try:
+            ticket, lister_member, channel = await self._ticket_service.create_custom_ticket(
+                user_id=interaction.user.id,
+                ticket_type=ticket_type,
+            )
+            await channel.send(f"👋 Welcome <@{interaction.user.id}>! This is a ticket for **{ticket_type}**. Please describe your issue.")
+            await interaction.response.send_message(
+                responder_translator("ticket.on_create_success", channel_link=channel.mention),
+                ephemeral=True,
+            )
+        except Exception as e:
+            await safe_reply(interaction, f"Error creating ticket: {str(e)}", ephemeral=True)
+
     async def render_ticket_panel(self, ticket: TicketModel, channel: discord.TextChannel) -> None:
         """无 interaction 渲染工单面板（供巡检重建频道后重发用）。"""
         lister_locale = await self._localization_service.get_user_locale(ticket.lister_id)
@@ -207,3 +223,33 @@ class TicketController(BaseController):
             print(f"TicketController.create_complete_order_panel: invalid args, error={str(e)}")
         except Exception as e:
             print(f"Error in TicketController.create_complete_order_panel: {str(e)}")
+
+
+import asyncio
+
+
+class SimpleCloseTicketView(discord.ui.View):
+
+  def __init__(self):
+    super().__init__(timeout=None)
+
+  @discord.ui.button(
+      label="Close Ticket",
+      style=discord.ButtonStyle.danger,
+      emoji="🔒",
+      custom_id="ticket:simple_close",
+  )
+  async def close_ticket(
+      self, interaction: Interaction, button: discord.ui.Button
+  ):
+    if not isinstance(interaction.channel, discord.TextChannel):
+      return
+
+    await interaction.response.send_message(
+        "🔒 Closing and deleting ticket in 3 seconds..."
+    )
+    await asyncio.sleep(3)
+    await interaction.channel.delete(
+        reason=f"Ticket closed by {interaction.user}"
+    )
+

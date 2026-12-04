@@ -24,13 +24,13 @@ class VIPTier:
 
 class VIPTiers(Enum):
     VIP_0 = VIPTier(0, "🥚", "Member", 0, 0, 0, 0, 0, 0, 0, 0)
-    VIP_1 = VIPTier(1, "🐭", "Mickey Mouse", 50, 10, UNLIMITED, 1, 20, UNLIMITED, 1, 60)
-    VIP_2 = VIPTier(2, "🐷", "Piggy", 100, 20, UNLIMITED, 2, 30, UNLIMITED, 2, 70)
-    VIP_3 = VIPTier(3, "🐘", "Elephant", 300, 50, UNLIMITED, 5, 60, UNLIMITED, 5, 90)
-    VIP_4 = VIPTier(4, "🦣", "Mammoth", 500, 100, UNLIMITED, 8, 200, UNLIMITED, 8, 120)
-    VIP_5 = VIPTier(5, "🐍", "Anaconda", 1000, 500, UNLIMITED, 10, 600, UNLIMITED, 10, 160)
-    VIP_6 = VIPTier(6, "🦖", "T-Rex", 3000, 900, UNLIMITED, 20, 1000, UNLIMITED, 20, 200)
-    VIP_7 = VIPTier(7, "🦍", "King Kong", 5000, 1000, UNLIMITED, UNLIMITED, 2000, UNLIMITED, UNLIMITED, 10000)
+    VIP_1 = VIPTier(1, "🐭", "Mickey Mouse", 50, 10, 3, 1, 20, 5, 1, 60)
+    VIP_2 = VIPTier(2, "🐷", "Piggy", 100, 20, 5, 2, 30, 8, 2, 70)
+    VIP_3 = VIPTier(3, "🐘", "Elephant", 300, 50, 10, 5, 60, 15, 5, 90)
+    VIP_4 = VIPTier(4, "🦣", "Mammoth", 500, 100, 20, 8, 200, 30, 8, 120)
+    VIP_5 = VIPTier(5, "🐍", "Anaconda", 1000, 500, 50, 10, 600, 60, 10, 160)
+    VIP_6 = VIPTier(6, "🦖", "T-Rex", 3000, 900, 100, 20, 1000, 100, 20, 200)
+    VIP_7 = VIPTier(7, "🦍", "King Kong", 5000, 1000, 200, 50, 2000, 250, 50, 10000)
 
 
 class VIP:
