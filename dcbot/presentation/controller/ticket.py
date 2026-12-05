@@ -96,6 +96,9 @@ class TicketController(BaseController):
 
 
     async def create_donation_ticket(self, interaction: Interaction) -> None:
+        if not interaction.response.is_done():
+            await interaction.response.defer(ephemeral=True)
+
         _, responder_translator = await self.user_init(interaction)
 
         try:
@@ -103,25 +106,17 @@ class TicketController(BaseController):
                 user_id=interaction.user.id,
             )
 
-            # bot = interaction.client
-            # config = bot.resources.server_config
-            # log_channel_id = config.get("donation_logs_channel_id")
-            # if log_channel_id:
-            #     log_channel = interaction.guild.get_channel(log_channel_id)
-            #     if log_channel:
-            #         await log_channel.send(
-            #             f"💰 **New Donation Ticket** created by <@{interaction.user.id}>. Channel: {channel.mention}"
-            #         )
-
             await channel.send(
                 f"👋 Welcome, <@{interaction.user.id}>! This is a donation ticket. Please discuss your donation with the admin here."
             )
-            await interaction.response.send_message(
+            await safe_reply(
+                interaction,
                 responder_translator("ticket.on_create_success", channel_link=channel.mention),
                 ephemeral=True,
             )
         except Exception as e:
             await safe_reply(interaction, f"Error creating donation ticket: {str(e)}", ephemeral=True)
+
 
     async def create_custom_ticket(self, interaction: Interaction, ticket_type: str) -> None:
         _, responder_translator = await self.user_init(interaction)
