@@ -60,6 +60,8 @@ class DCBot(commands.Bot):
         if self.resources.admin_panel is not None:
             await self.resources.admin_panel.start()
 
+        self.add_listener(self.handle_donation_button, "on_interaction")
+
         guild = discord.Object(id=self.resources.guild_id)
         self.tree.copy_global_to(guild=guild)
         synced = await self.tree.sync(guild=guild)
@@ -67,7 +69,7 @@ class DCBot(commands.Bot):
 
         await super().setup_hook()
 
-    async def on_interaction(self, interaction: discord.Interaction) -> None:
+    async def handle_donation_button(self, interaction: discord.Interaction) -> None:
         if (
             interaction.type == discord.InteractionType.component
             and interaction.data
@@ -76,7 +78,7 @@ class DCBot(commands.Bot):
             from dcbot.presentation.controller.ticket import TicketController
             ticket_controller = self.get_controller(TicketController)
             await ticket_controller.create_donation_ticket(interaction)
-            return
+
 
 
     async def on_ready(self) -> None:
