@@ -379,6 +379,15 @@ If you want to negotiate, use a listing without Fixed Rate.
           "✅ Start panel sent.", ephemeral=True
       )
 
+    @app_commands.command(
+        name="setup_donate",
+        description="Post custom donation text from the bot with the Donate button",
+    )
+    @app_commands.default_permissions(administrator=True)
+    async def setup_donate(self, interaction: Interaction) -> None:
+        await interaction.response.send_modal(DonationTextModal())
+
+
 
 class RulesAgreeView(discord.ui.View):
     def __init__(self):
@@ -422,3 +431,34 @@ class IdeasView(discord.ui.View):
     @discord.ui.button(label="❌ Disagree", style=discord.ButtonStyle.red, custom_id="idea_disagree")
     async def disagree_button(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_message("❌ You disagreed with this idea.", ephemeral=True)
+
+class DonationTextModal(discord.ui.Modal, title="Post Donation Message"):
+    content = discord.ui.TextInput(
+        label="Message text",
+        style=discord.TextStyle.paragraph,
+        placeholder="Paste your donation roles & subscriptions text here...",
+        required=True,
+        max_length=4000,
+    )
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        await interaction.channel.send(
+            content=self.content.value,
+            view=DonationPanelView()
+        )
+        await interaction.response.send_message("✅ Donation message & button posted!", ephemeral=True)
+
+
+class DonationPanelView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    @discord.ui.button(
+        label="🎁 Donate",
+        style=discord.ButtonStyle.green,
+        custom_id="persistent_donation_ticket_btn"
+    )
+    async def donate_button(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        from dcbot.presentation.controller.ticket import TicketController
+        ticket_controller = interaction.client.get_controller(TicketController)
+        await ticket_controller.create_donation_ticket(interaction)

@@ -60,15 +60,16 @@ class DCBot(commands.Bot):
         if self.resources.admin_panel is not None:
             await self.resources.admin_panel.start()
 
+        from dcbot.presentation.controller.general import DonationPanelView
+        self.add_view(DonationPanelView())
+
         guild = discord.Object(id=self.resources.guild_id)
         self.tree.copy_global_to(guild=guild)
         synced = await self.tree.sync(guild=guild)
         print(f"✅ 已成功同步 {len(synced)} 条斜杠指令到服务器: {self.resources.guild_id}")
 
-        # 全局同步（生产环境，最高 1 小时生效）
-        # synced = await bot.tree.sync()
-        # print(f"🌐 已成功同步 {len(synced)} 条全局斜杠指令")
         await super().setup_hook()
+
 
     async def on_ready(self) -> None:
         guild = self.get_guild(self.resources.guild_id)
