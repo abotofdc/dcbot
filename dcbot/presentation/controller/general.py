@@ -442,23 +442,36 @@ class DonationTextModal(discord.ui.Modal, title="Post Donation Message"):
     )
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
-        await interaction.channel.send(
-            content=self.content.value,
-            view=DonationPanelView()
-        )
-        await interaction.response.send_message("✅ Donation message & button posted!", ephemeral=True)
+        from discord.http import Route
 
+        payload = {
+            "flags": 32768,  # IS_COMPONENTS_V2
+            "components": [
+                {
+                    "type": 17,  # Container
+                    "accent_color": 0xF1C40F,
+                    "components": [
+                        {
+                            "type": 9,  # Section
+                            "components": [
+                                {
+                                    "type": 10,  # TextDisplay
+                                    "content": self.content.value,
+                                }
+                            ],
+                            "accessory": {
+                                "type": 2,  # Button
+                                "style": 3,  # Success (Green)
+                                "label": "Donate",
+                                "emoji": {"name": "🎁"},
+                                "custom_id": "persistent_donation_ticket_btn",
+                            },
+                        }
+                    ],
+                }
+            ],
+        }
 
-class DonationPanelView(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
-
-    @discord.ui.button(
-        label="🎁 Donate",
-        style=discord.ButtonStyle.green,
-        custom_id="persistent_donation_ticket_btn"
-    )
-    async def donate_button(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        from dcbot.presentation.controller.ticket import TicketController
-        ticket_controller = interaction.client.get_controller(TicketController)
-        await ticket_controller.create_donation_ticket(interaction)
+        route = Route("POST", "/channels/{channel_id}/messages", channel_id=interaction.channel_id)
+        await interaction.client.http.request(route, json=payload)
+        await interaction.response.send_message("✅ Donation message with side button posted!", ephemeral=True)

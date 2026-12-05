@@ -60,15 +60,23 @@ class DCBot(commands.Bot):
         if self.resources.admin_panel is not None:
             await self.resources.admin_panel.start()
 
-        from dcbot.presentation.controller.general import DonationPanelView
-        self.add_view(DonationPanelView())
-
         guild = discord.Object(id=self.resources.guild_id)
         self.tree.copy_global_to(guild=guild)
         synced = await self.tree.sync(guild=guild)
         print(f"✅ 已成功同步 {len(synced)} 条斜杠指令到服务器: {self.resources.guild_id}")
 
         await super().setup_hook()
+
+    async def on_interaction(self, interaction: discord.Interaction) -> None:
+        if (
+            interaction.type == discord.InteractionType.component
+            and interaction.data
+            and interaction.data.get("custom_id") == "persistent_donation_ticket_btn"
+        ):
+            from dcbot.presentation.controller.ticket import TicketController
+            ticket_controller = self.get_controller(TicketController)
+            await ticket_controller.create_donation_ticket(interaction)
+            return
 
 
     async def on_ready(self) -> None:
