@@ -70,6 +70,27 @@ class GeneralController(BaseController):
         panel = MainMenuPanel(view_model)
         await panel.render(interaction)
 
+
+    @app_commands.command(name="set_channel", description="Link any channel to a bot function")
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.choices(channel_type=[
+        app_commands.Choice(name="start", value="start_channel_id"),
+        app_commands.Choice(name="ideas", value="ideas_channel_id"),
+        app_commands.Choice(name="reviews", value="reviews_channel_id"),
+        app_commands.Choice(name="donation_logs", value="donation_logs_channel_id"),
+        app_commands.Choice(name="memes", value="memes_channel_id"),
+        app_commands.Choice(name="scammer_reports", value="scammer_reports_channel_id"),
+        app_commands.Choice(name="dev_logs", value="dev_logs_channel_id"),
+        app_commands.Choice(name="trade_banned", value="trade_banned_channel_id"),
+    ])
+    async def set_channel(self, interaction: Interaction, channel_type: app_commands.Choice[str], channel: discord.TextChannel) -> None:
+        bot = interaction.client
+        bot.resources.server_config[channel_type.value] = channel.id
+        with open("/data/server_config.json", "w") as f:
+            json.dump(bot.resources.server_config, f)
+        await interaction.response.send_message(f"✅ **{channel_type.name}** linked to {channel.mention}", ephemeral=True)
+
+
     @app_commands.command(name="setup_channels", description="Привязать каналы к боту (только для админов)")
     @app_commands.default_permissions(administrator=True)
     async def setup_channels(self, interaction: Interaction) -> None:
