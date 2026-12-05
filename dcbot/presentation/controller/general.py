@@ -74,6 +74,7 @@ class GeneralController(BaseController):
     @app_commands.command(name="set_channel", description="Link any channel to a bot function")
     @app_commands.default_permissions(administrator=True)
     @app_commands.choices(channel_type=[
+        app_commands.Choice(name="menu (Dropdown Panel after Agree)", value="menu_channel_id"),
         app_commands.Choice(name="start", value="start_channel_id"),
         app_commands.Choice(name="ideas", value="ideas_channel_id"),
         app_commands.Choice(name="reviews", value="reviews_channel_id"),
@@ -346,7 +347,7 @@ If you want to negotiate, use a listing without Fixed Rate.
       from dcbot.presentation.ui.panel.start_panel import StartPanelPart1, StartPanelPart2
 
       bot = interaction.client
-      start_channel_id = bot.resources.server_config.get("start_channel_id")
+      start_channel_id = bot.resources.server_config.get("menu_channel_id") or bot.resources.server_config.get("start_channel_id")
 
       if not start_channel_id:
         await interaction.response.send_message(

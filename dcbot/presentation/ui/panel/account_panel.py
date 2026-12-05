@@ -94,10 +94,6 @@ class AccountPanel:
                 f"{self._view_model.monthly_trades_cur} / {self._view_model.monthly_trades_limit}"
             ),
             formatter(
-                translator('account.daily_trades'),
-                f"{self._view_model.daily_trades_cur} / {self._view_model.daily_trades_limit}"
-            ),
-            formatter(
                 translator('account.concurrent_trades'),
                 f"{self._view_model.concurrent_trades_cur} / {self._view_model.concurrent_trades_limit}"
             ), "",
