@@ -529,9 +529,9 @@ class TicketService:
 
         if channel is not None:
             if dispute:
-                msg = "⚠️ **Dispute opened!** The other party has 24 hours to respond before an admin steps in."
+                msg = f"⚠️ **Dispute opened by <@{user_id}>!** The other party has 24 hours to respond."
             else:
-                msg = "✅ **Dispute closed.** You can continue trading."
+                msg = f"✅ **Dispute closed by <@{user_id}>.** You can continue trading."
             await channel.send(msg)
 
         return res

@@ -92,14 +92,15 @@ class TicketPanel:
         lister_info = f"👤 User          : {self._view_model.lister_name}\n💎 Total Donated : ${self._view_model.lister_total_donated:.2f}\n🔄 Total Trades  : {self._view_model.lister_total_trades}"
         responder_info = f"👤 User          : {self._view_model.responder_name}\n💎 Total Donated : ${self._view_model.responder_total_donated:.2f}\n🔄 Total Trades  : {self._view_model.responder_total_trades}"
 
-        formatter_big = DCFormatter.dc_format_kv_line_titled
+        # Используем форматтер для красивого вывода (как в объявлениях)
+        formatter = DCFormatter.dc_format_kv_line_small
         order_info = "\n".join([
             lister_info,
             responder_info,
-            formatter_big("🪙 Amount", self._view_model.amount.value, level=2, width=10),
-            formatter_big(f"📈 Rate", self._view_model.rate.value, level=2, width=10),
-            formatter_big("💳 Method", self._view_model.method.value, level=2, width=10),
-            formatter_big("📦 Detail", self._view_model.detail.value, level=2, width=10),
+            formatter("🪙 Amount", self._view_model.amount.value, width=10),
+            formatter("📈 Rate", self._view_model.rate.value, width=10),
+            formatter("💳 Method", self._view_model.method.value, width=10),
+            formatter("📦 Detail", self._view_model.detail.value, width=10),
         ])
 
         embed.description = order_info
