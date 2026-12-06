@@ -62,11 +62,10 @@ class TicketPanel:
 
     def build_attention_embed(self) -> discord.Embed:
         if self._view_model.lister_locale == self._view_model.responder_locale:
-            # 如果两个国际化版本相同，则只需要显示一个标题和描述
             title = self._view_model.lister_translator('ticket.panel')
             embed = discord.Embed(title=title, color=discord.Color.green())
-            description = f"{self._view_model.lister_translator('ticket.attention')}\n\n" \
-                            f"{self._view_model.lister_translator('ticket.tips')}"
+            description = f"{self._view_model.lister_translator('ticket.attention')}\n" \
+                          f"{self._view_model.lister_translator('ticket.tips')}"
             embed.description = description
             return embed
 
@@ -76,13 +75,12 @@ class TicketPanel:
         ])
         embed = discord.Embed(title=title, color=discord.Color.green())
 
-        description = f"{self._view_model.lister_translator('ticket.attention')}\n\n" \
-                        f"{self._view_model.lister_translator('ticket.tips')}\n\n" \
-                        f"{self._view_model.responder_translator('ticket.attention')}\n\n" \
-                        f"{self._view_model.responder_translator('ticket.tips')}"
+        description = f"{self._view_model.lister_translator('ticket.attention')}\n" \
+                      f"{self._view_model.lister_translator('ticket.tips')}\n" \
+                      f"{self._view_model.responder_translator('ticket.attention')}\n" \
+                      f"{self._view_model.responder_translator('ticket.tips')}"
 
         embed.description = description
-
         return embed
 
     def ticket_embed(self) -> discord.Embed:
@@ -91,20 +89,8 @@ class TicketPanel:
             color=discord.Color.gold(),
         )
 
-        lister_info = f"""
-```yaml
-👤 User          : {self._view_model.lister_name}
-💎 Total Donated : ${self._view_model.lister_total_donated:.2f}
-🔄 Total Trades  : {self._view_model.lister_total_trades}
-```
-""".strip()
-        responder_info = f"""
-```yaml
-👤 User          : {self._view_model.responder_name}
-💎 Total Donated : ${self._view_model.responder_total_donated:.2f}
-🔄 Total Trades  : {self._view_model.responder_total_trades}
-```
-""".strip()
+        lister_info = f"👤 User          : {self._view_model.lister_name}\n💎 Total Donated : ${self._view_model.lister_total_donated:.2f}\n🔄 Total Trades  : {self._view_model.lister_total_trades}"
+        responder_info = f"👤 User          : {self._view_model.responder_name}\n💎 Total Donated : ${self._view_model.responder_total_donated:.2f}\n🔄 Total Trades  : {self._view_model.responder_total_trades}"
 
         formatter_big = DCFormatter.dc_format_kv_line_titled
         order_info = "\n".join([
