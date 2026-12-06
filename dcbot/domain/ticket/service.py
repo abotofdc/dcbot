@@ -191,9 +191,13 @@ class TicketService:
         members = [lister_member, responder_member, monitor_member] + [m for m in other_members if m is not None]
 
         # Получаем имя пользователя и категорию
-        user_name = responder_member.name # или lister_member.name, смотря кто создал
+        # Берем имена обоих пользователей
+        lister_name = lister_member.name
+        responder_name = responder_member.name
+        # Объединяем их (например, lister-responder)
+        combined_name = f"{lister_name}-{responder_name}"
         category_name = f"{ticket.trade_domain}-{ticket.trade_type}"
-        ticket_channel_name = self.gen_ticket_channel_name(ticket.id, user_name, category_name)
+        ticket_channel_name = self.gen_ticket_channel_name(ticket.id, combined_name, category_name)
         async with self._ticket_channel_cache_lock:
             if len(self._ticket_channel_cache) >= self.TICKET_CHANNEL_MAX:
                 raise TicketChannelFullError(self.TICKET_CHANNEL_MAX)  # 再次检查，确保不会超过上限
@@ -751,9 +755,11 @@ class TicketService:
             logger.info("[dry_run] ticket.rebuild id=%s", ticket.id)
             return
 
-        user_name = lister_member.name
+        lister_name = lister_member.name
+        responder_name = responder_member.name
+        combined_name = f"{lister_name}-{responder_name}"
         category_name = f"{ticket.trade_domain}-{ticket.trade_type}"
-        channel_name = self.gen_ticket_channel_name(ticket.id, user_name, category_name)
+        channel_name = self.gen_ticket_channel_name(ticket.id, combined_name, category_name)
         async with self._ticket_channel_cache_lock:
             if len(self._ticket_channel_cache) >= self.TICKET_CHANNEL_MAX:
                 logger.warning("ticket.rebuild: channel cache full id=%s", ticket.id)
